@@ -1,8 +1,38 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.Json.Serialization;
 
 namespace DLaB.ModelBuilderExtensions
 {
+    public enum LineEndingStyle
+    {
+        Default,
+        LF,
+        CRLF
+    }
+
+    public static class LineEndings
+    {
+        public static void ApplyToFile(string path, LineEndingStyle style)
+        {
+            if (style == LineEndingStyle.Default)
+            {
+                return;
+            }
+
+            var newline = style == LineEndingStyle.LF ? "\n"
+                : style == LineEndingStyle.CRLF ? "\r\n"
+                : throw new ArgumentOutOfRangeException(nameof(style));
+            var contents = File.ReadAllText(path);
+            var normalized = contents.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", newline);
+            if (contents != normalized)
+            {
+                File.WriteAllText(path, normalized);
+            }
+        }
+    }
+
     /// <summary>
     /// Contains settings not configurable via the EBG UI
     /// </summary>
@@ -143,6 +173,10 @@ namespace DLaB.ModelBuilderExtensions
 
         [JsonPropertyName("filePrefixText")]
         public string FilePrefixText { get; set; }
+
+        [JsonPropertyName("lineEnding")]
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public LineEndingStyle LineEnding { get; set; } = LineEndingStyle.Default;
 
         [JsonPropertyName("generateAllOptionSetLabelMetadata")]
         public bool GenerateAllOptionSetLabelMetadata { get; set; }

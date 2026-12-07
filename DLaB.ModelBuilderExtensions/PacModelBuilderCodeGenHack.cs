@@ -109,6 +109,7 @@ namespace DLaB.ModelBuilderExtensions
             }
 
             File.WriteAllLines(filePath, fileContents);
+            LineEndings.ApplyToFile(filePath, Settings.DLaBModelBuilder.LineEnding);
         }
 
         public string GetFilePath(string filePath, CodeNamespace code)
@@ -276,6 +277,7 @@ namespace DLaB.ModelBuilderExtensions
             
             }
 
+            LineEndings.ApplyToFile(outputFile, Settings.DLaBModelBuilder.LineEnding);
             //_parameters.Logger.TraceMethodStop();
             //_parameters.Logger.WriteConsole(String.Format(CultureInfo.InvariantCulture, "Code written to {0}.", System.IO.Path.GetFullPath(outputFile)), true, Status.ProcessStage.FileGeneration);
             Console.Out.WriteLine(string.Format((IFormatProvider)CultureInfo.InvariantCulture, "\tCode written to {0}.", Path.GetFullPath(outputFile)));

@@ -183,6 +183,7 @@ namespace DLaB.EarlyBoundGeneratorV2
                         writer.WriteEndObject();
                     }
                 }
+                LineEndings.ApplyToFile(path, earlyBoundGeneratorConfig.ExtensionConfig.LineEnding);
             }
             catch (Exception ex)
             {
@@ -207,6 +208,7 @@ namespace DLaB.EarlyBoundGeneratorV2
             var contents = File.ReadAllLines(path);
 
             File.WriteAllLines(path, contents.Where(l => !l.TrimStart().StartsWith("\"xrmToolBoxPluginPath\"")));
+            LineEndings.ApplyToFile(path, EarlyBoundGeneratorConfig.ExtensionConfig.LineEnding);
         }
 
         private void Speak(string words)
