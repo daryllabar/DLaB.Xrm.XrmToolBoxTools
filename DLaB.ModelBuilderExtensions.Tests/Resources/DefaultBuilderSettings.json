@@ -17,6 +17,7 @@
     "createOneFilePerEntity": true,
     "createOneFilePerOptionSet": true,
     "deleteFilesFromOutputFolders": false,
+    "lineEnding": "Default",
     "generateMessageAttributeNameConsts": true,
     "generateAllOptionSetLabelMetadata": false,
     "generateAttributeNameConsts": true,

@@ -3,6 +3,13 @@ using System.Text.Json.Serialization;
 
 namespace DLaB.ModelBuilderExtensions
 {
+    public enum LineEndingStyle
+    {
+        Default,
+        LF,
+        CRLF
+    }
+
     /// <summary>
     /// Contains settings not configurable via the EBG UI
     /// </summary>
@@ -143,6 +150,10 @@ namespace DLaB.ModelBuilderExtensions
 
         [JsonPropertyName("filePrefixText")]
         public string FilePrefixText { get; set; }
+
+        [JsonPropertyName("lineEnding")]
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public LineEndingStyle LineEnding { get; set; } = LineEndingStyle.Default;
 
         [JsonPropertyName("generateAllOptionSetLabelMetadata")]
         public bool GenerateAllOptionSetLabelMetadata { get; set; }

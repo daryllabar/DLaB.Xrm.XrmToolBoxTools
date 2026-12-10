@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Xml.Serialization;
+using DLaB.ModelBuilderExtensions;
 using static DLaB.EarlyBoundGeneratorV2.Settings.EarlyBoundGeneratorConfig;
 
 namespace DLaB.EarlyBoundGeneratorV2.Settings
@@ -116,6 +117,10 @@ namespace DLaB.EarlyBoundGeneratorV2.Settings
         /// Text that appears at the top of every  file.  Could be used to include Copyright information or #Paragma warning disable statements
         /// </summary>
         public string FilePrefixText { get; set; }
+        /// <summary>
+        /// Line ending used for generated files.
+        /// </summary>
+        public LineEndingStyle LineEnding { get; set; }
         /// <summary>
         /// Specifies the generation of an Attributes Struct containing logical names for all attributes for the Action
         /// </summary>
@@ -358,6 +363,7 @@ namespace DLaB.EarlyBoundGeneratorV2.Settings
                 EntityPrefixesToSkip = null,
                 EntityPrefixesWhitelist = null,
                 FilePrefixText = null,
+                LineEnding = LineEndingStyle.Default,
                 GenerateActionAttributeNameConsts = true,
                 GenerateAllOptionSetLabelMetadata = false,
                 GenerateAnonymousTypeConstructor = true,
@@ -433,6 +439,7 @@ namespace DLaB.EarlyBoundGeneratorV2.Settings
             EntityPrefixesToSkip = GetValueOrDefault(poco.EntityPrefixesToSkip, EntityPrefixesToSkip);
             EntityPrefixesWhitelist = GetValueOrDefault(poco.EntityPrefixesWhitelist, EntityPrefixesWhitelist);
             FilePrefixText = GetValueOrDefault(poco.FilePrefixText, FilePrefixText);
+            LineEnding = poco.LineEnding ?? LineEnding;
             GenerateActionAttributeNameConsts = poco.GenerateActionAttributeNameConsts ?? GenerateActionAttributeNameConsts;
             GenerateAllOptionSetLabelMetadata = poco.GenerateAllOptionSetLabelMetadata ?? GenerateAllOptionSetLabelMetadata;
             GenerateAttributeNameConsts = poco.GenerateAttributeNameConsts ?? GenerateAttributeNameConsts;
@@ -508,6 +515,7 @@ namespace DLaB.EarlyBoundGeneratorV2.Settings
             writer.AddPropertyArray("EntityBlacklist", EntitiesToSkip);
             writer.AddPropertyArray("EntityRegExBlacklist", EntityPrefixesToSkip);
             writer.AddProperty(nameof(FilePrefixText), FilePrefixText, true);
+            writer.AddProperty(nameof(LineEnding), LineEnding.ToString(), true);
             writer.AddProperty(AsMessage(nameof(GenerateActionAttributeNameConsts)), GenerateActionAttributeNameConsts);
             AddOptionalBoolProperty(nameof(GenerateAllOptionSetLabelMetadata), GenerateAllOptionSetLabelMetadata, AddOptionSetMetadataAttribute);
             writer.AddProperty(nameof(GenerateAttributeNameConsts), GenerateAttributeNameConsts);
@@ -636,6 +644,7 @@ namespace DLaB.EarlyBoundGeneratorV2.Settings.POCO
         public string EntityPrefixesToSkip { get; set; }
         public string EntityPrefixesWhitelist { get; set; }
         public string FilePrefixText { get; set; }
+        public LineEndingStyle? LineEnding { get; set; }
         public bool? GenerateActionAttributeNameConsts { get; set; }
         public bool? GenerateAllOptionSetLabelMetadata { get; set; }
         public bool? GenerateAttributeNameConsts { get; set; }

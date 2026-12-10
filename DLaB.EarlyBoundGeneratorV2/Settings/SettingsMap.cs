@@ -1,4 +1,5 @@
 using DLaB.Common;
+using DLaB.ModelBuilderExtensions;
 using DLaB.XrmToolBoxCommon.Editors;
 using System;
 using System.Collections.Generic;
@@ -389,6 +390,15 @@ namespace DLaB.EarlyBoundGeneratorV2.Settings
         {
             get => Config.ExtensionConfig.FilePrefixText;
             set => Config.ExtensionConfig.FilePrefixText = value;
+        }
+
+        [Category("1 - Global")]
+        [DisplayName("Line Ending")]
+        [Description("Line ending for generated files and builder settings JSON. Default retains the existing platform behavior.")]
+        public LineEndingStyle LineEnding
+        {
+            get => Config.ExtensionConfig.LineEnding;
+            set => Config.ExtensionConfig.LineEnding = value;
         }
 
 

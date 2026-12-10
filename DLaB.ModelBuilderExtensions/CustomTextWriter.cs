@@ -21,13 +21,15 @@ namespace DLaB.ModelBuilderExtensions
         private readonly StreamWriter _default;
         private readonly string _outputFile;
 
-        public CustomTextWriter(string outputFile, bool skipRuntimeVersionComment, bool skipEntireHeaderComment, bool makeReferenceTypesNullable, List<string> invalidStringsForPropertiesNeedingNullableTypes )
+        public CustomTextWriter(string outputFile, bool skipRuntimeVersionComment, bool skipEntireHeaderComment, bool makeReferenceTypesNullable, List<string> invalidStringsForPropertiesNeedingNullableTypes, string? newLine = null)
         {
             _outputFile = outputFile;
             _bufferStream = new MemoryStream();
             _default = makeReferenceTypesNullable
                 ? new StreamWriter(_bufferStream)
                 : new StreamWriter(outputFile);
+            NewLine = newLine ?? Environment.NewLine;
+            _default.NewLine = NewLine;
             _skipRuntimeVersionComment = skipRuntimeVersionComment;
             _skipEntireHeaderComment = skipEntireHeaderComment;
             _makeReferenceTypesNullable = makeReferenceTypesNullable;
@@ -99,9 +101,16 @@ namespace DLaB.ModelBuilderExtensions
             _default.Flush();
             _bufferStream.Flush();
             var text = Encoding.GetString(_bufferStream.ToArray());
-            var lines = text.Split(new [] { Environment.NewLine }, StringSplitOptions.None);
+            var lines = text.Split(new [] { NewLine }, StringSplitOptions.None);
             var updatedLines = lines.Select(UpdateLineForNullables).ToList();
-            File.WriteAllLines(_outputFile, updatedLines.Take(updatedLines.Count - 1), Encoding);
+            using (var writer = new StreamWriter(_outputFile, false, Encoding))
+            {
+                writer.NewLine = NewLine;
+                foreach (var line in updatedLines.Take(updatedLines.Count - 1))
+                {
+                    writer.WriteLine(line);
+                }
+            }
             base.Dispose(disposing);
             _default.Dispose();
             _bufferStream.Dispose();

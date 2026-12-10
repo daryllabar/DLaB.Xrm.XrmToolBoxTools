@@ -5,8 +5,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.PowerPlatform.Dataverse.ModelBuilderLib;
 using Microsoft.Xrm.Sdk;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 #if !NET
 using System.Speech.Synthesis;
 #endif
@@ -149,20 +151,23 @@ namespace DLaB.EarlyBoundGeneratorV2
 
             try
             {
-                using (var stream = File.Open(path, FileMode.Open, FileAccess.ReadWrite))
+                Dictionary<string, JsonElement> properties;
+                using (var stream = File.Open(path, FileMode.Open, FileAccess.Read))
                 using (var document = JsonDocument.Parse(stream))
                 {
-                    stream.SetLength(0);
-                    using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions
-                        {
-                            Indented = true
-                        }))
-                    {
-                        var properties = document.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
-                        properties.SetJsonElement("dLaB.ModelBuilder", "{}");
-                        earlyBoundGeneratorConfig.PopulateBuilderProperties(properties);
-                        earlyBoundGeneratorConfig.ExtensionConfig.PopulateBuilderProperties(properties, earlyBoundGeneratorConfig.GenerateMessages);
+                    properties = document.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
+                }
+                properties.SetJsonElement("dLaB.ModelBuilder", "{}");
+                earlyBoundGeneratorConfig.PopulateBuilderProperties(properties);
+                earlyBoundGeneratorConfig.ExtensionConfig.PopulateBuilderProperties(properties, earlyBoundGeneratorConfig.GenerateMessages);
 
+                using (var jsonStream = new MemoryStream())
+                {
+                    using (var writer = new Utf8JsonWriter(jsonStream, new JsonWriterOptions
+                    {
+                        Indented = true
+                    }))
+                    {
                         writer.WriteStartObject();
                         foreach (var kvp in properties.OrderBy(p => p.Key))
                         {
@@ -181,6 +186,24 @@ namespace DLaB.EarlyBoundGeneratorV2
                         }
 
                         writer.WriteEndObject();
+                    }
+
+                    jsonStream.Position = 0;
+                    using (var reader = new StreamReader(jsonStream))
+                    using (var output = new StreamWriter(path, false, new UTF8Encoding(false)))
+                    {
+                        output.NewLine = GetNewLine(earlyBoundGeneratorConfig.ExtensionConfig.LineEnding);
+                        var isFirstLine = true;
+                        string line;
+                        while ((line = reader.ReadLine()) != null)
+                        {
+                            if (!isFirstLine)
+                            {
+                                output.WriteLine();
+                            }
+                            output.Write(line);
+                            isFirstLine = false;
+                        }
                     }
                 }
             }
@@ -206,7 +229,21 @@ namespace DLaB.EarlyBoundGeneratorV2
 
             var contents = File.ReadAllLines(path);
 
-            File.WriteAllLines(path, contents.Where(l => !l.TrimStart().StartsWith("\"xrmToolBoxPluginPath\"")));
+            using (var writer = new StreamWriter(path, false))
+            {
+                writer.NewLine = GetNewLine(EarlyBoundGeneratorConfig.ExtensionConfig.LineEnding);
+                foreach (var line in contents.Where(l => !l.TrimStart().StartsWith("\"xrmToolBoxPluginPath\"")))
+                {
+                    writer.WriteLine(line);
+                }
+            }
+        }
+
+        private static string GetNewLine(LineEndingStyle style)
+        {
+            return style == LineEndingStyle.LF ? "\n"
+                : style == LineEndingStyle.CRLF ? "\r\n"
+                : Environment.NewLine;
         }
 
         private void Speak(string words)
